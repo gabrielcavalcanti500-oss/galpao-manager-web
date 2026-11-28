@@ -2,6 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useAuth } from './auth'
 
+export type Profile = {
+    full_name: string | null
+    status: 'pending' | 'approved' | 'rejected'
+}
+
 export function useMyProfile() {
     const { session } = useAuth()
     const userId = session?.user.id
@@ -11,10 +16,24 @@ export function useMyProfile() {
         queryFn: async () => {
             const { data } = await supabase
                 .from('profiles')
-                .select('full_name')
+                .select('full_name, status')
                 .eq('id', userId!)
                 .maybeSingle()
-            return data as { full_name: string | null } | null
+            return data as Profile | null
+        },
+    })
+}
+
+export function useIsPlatformAdmin() {
+    const { session } = useAuth()
+    const userId = session?.user.id
+    return useQuery({
+        queryKey: ['platform-admin', userId],
+        enabled: !!userId,
+        queryFn: async () => {
+            const { data, error } = await supabase.rpc('is_platform_admin')
+            if (error) throw error
+            return data as boolean
         },
     })
 }

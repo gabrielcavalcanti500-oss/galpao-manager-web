@@ -2,15 +2,16 @@ import { Menu, LogOut } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { NAV, ROLE_LABEL, TABS, visibleNav } from '../lib/nav'
-import { displayName, useMyProfile } from '../lib/profile'
+import { displayName, useIsPlatformAdmin, useMyProfile } from '../lib/profile'
 
 export default function Layout() {
   const { company, session, signOut } = useAuth()
   const { data: profile } = useMyProfile()
+  const { data: isPlatform } = useIsPlatformAdmin()
   const { pathname } = useLocation()
 
   const name = displayName(profile?.full_name, session?.user.email)
-  const items = visibleNav(company!.role)
+  const items = visibleNav(company!.role, !!isPlatform)
   const groups = [...new Set(items.map((i) => i.group))]
   const tabs = TABS.map((t) => NAV.find((i) => i.to === t)!)
   const inTabs = TABS.some((t) => (t === '/' ? pathname === '/' : pathname.startsWith(t)))

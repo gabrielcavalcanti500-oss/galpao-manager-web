@@ -1,6 +1,6 @@
 import {
     ChartColumn, Handshake, House, Package, PackageMinus,
-    ShoppingCart, Tag, Truck, Users, Wallet,
+    ShoppingCart, Tag, Truck, Users, Wallet, CircleUser, UserCheck,
     type LucideIcon,
 } from 'lucide-react'
 
@@ -12,6 +12,7 @@ export type NavItem = {
     group: string
     desc?: string
     adminOnly?: boolean
+    platformOnly?: boolean
 }
 
 export const NAV: NavItem[] = [
@@ -25,13 +26,15 @@ export const NAV: NavItem[] = [
     { to: '/gastos', label: 'Gastos', icon: Wallet, group: 'Financeiro', desc: 'Luz, frete, salários...', adminOnly: true },
     { to: '/relatorios', label: 'Relatórios', icon: ChartColumn, group: 'Financeiro', desc: 'Por período, com WhatsApp', adminOnly: true },
     { to: '/equipe', label: 'Equipe', icon: Users, group: 'Administração', desc: 'Convites e permissões', adminOnly: true },
+    { to: '/aprovacoes', label: 'Aprovações', icon: UserCheck, group: 'Administração', desc: 'Novos cadastros', platformOnly: true },
+    { to: '/perfil', label: 'Meu perfil', icon: CircleUser, group: 'Conta', desc: 'Nome, senha e segurança' },
 ]
 
 // atalhos fixos da barra de baixo no celular
 export const TABS = ['/', '/compras', '/vendas', '/materiais']
 
-export const visibleNav = (role: string) =>
-    NAV.filter((i) => !i.adminOnly || role !== 'operator')
+export const visibleNav = (role: string, platform = false) =>
+    NAV.filter((i) => (!i.adminOnly || role !== 'operator') && (!i.platformOnly || platform))
 
 export const ROLE_LABEL: Record<string, string> = {
     owner: 'Dono',

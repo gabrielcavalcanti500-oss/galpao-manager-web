@@ -2,10 +2,12 @@ import { LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { TABS, visibleNav } from '../lib/nav'
+import { useIsPlatformAdmin } from '../lib/profile'
 
 export default function More() {
     const { company, session, signOut } = useAuth()
-    const items = visibleNav(company!.role).filter((i) => !TABS.includes(i.to))
+    const { data: isPlatform } = useIsPlatformAdmin()
+    const items = visibleNav(company!.role, !!isPlatform).filter((i) => !TABS.includes(i.to))
     const groups = [...new Set(items.map((i) => i.group))]
 
     function logout() {

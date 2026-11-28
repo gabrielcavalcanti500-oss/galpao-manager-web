@@ -11,6 +11,8 @@ type AuthState = {
   session: Session | null
   company: Company | null
   loading: boolean
+  recovery: boolean
+  clearRecovery: () => void
   refreshCompany: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -22,14 +24,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionReady, setSessionReady] = useState(false)
   const [company, setCompany] = useState<Company | null>(null)
   const [companyLoading, setCompanyLoading] = useState(true)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setSessionReady(true)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
+      // chegou pelo link "esqueci minha senha": precisa definir a senha nova
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
     })
     return () => sub.subscription.unsubscribe()
   }, [])
@@ -69,6 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         session, company, refreshCompany, signOut,
+        recovery,
+        clearRecovery: () => setRecovery(false),
         loading: !sessionReady || companyLoading,
       }}
     >
